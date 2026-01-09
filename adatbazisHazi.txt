@@ -1,0 +1,112 @@
+4. NB I.
+
+1.:
+create database if not exists nb1
+default character set utf8
+collate utf8_hungarian_ci;
+
+use nb1;
+
+create table labdarugo (
+id INT PRIMARY KEY,
+mezszam INT,
+klubid INT,
+posztid INT,
+utonev VARCHAR(50),
+vezeteknev VARCHAR(50),
+szulido DATE,
+magyar BOOLEAN,
+kulfoldi BOOLEAN,
+ertek INT,
+foreign key (klubid) references klub(id),
+foreign key (posztid) references poszt(id)
+);
+
+create table klub (
+    id INT PRIMARY KEY,
+    csapatnev VARCHAR(100)
+);
+
+create table poszt (
+    id INT PRIMARY KEY,
+    nev VARCHAR(50)
+);
+
+
+2.:
+select vezeteknev, utonev from labdarugo
+where magyar = true and kulfoldi = false
+
+
+3.:
+select vezeteknev, utonev, szulido from labdarugo
+where poszt.nev != "kapus"
+inner join  poszt on labdarugo.posztid = poszt.id
+order by szulido
+limit 1;
+
+
+4.:
+select klub.csapatnev as csapatnev, sum(ertek) as osszertek from labdarugo
+inner join klub on labdarugo.klubid = klub.id;
+
+
+5.:
+select vezeteknev, poszt.nev as poszt, szulido from labdarugo
+where poszt.nev = "kapus" or poszt.nev like "bal%"
+and labdarugo.szulido >= 1998
+inner join poszt on labdarugo.posztid = poszt.id;
+
+
+6.:
+select klub.csapatnev, poszt.nev, count(*) as db from labdarugo
+where count(*) = 1
+inner join klub on labdarugo.klubid = klub.id
+inner join poszt on labdarugo.posztid = poszt.id
+group by klub.csapatnev
+group by poszt.nev;
+
+
+7.:
+select mezszam, vezeteknev from labdarugo
+where vezeteknev = "lanzafame";
+
+
+8.:
+select csapatnev from klub
+where csapatnev like "%FC%";
+
+
+9.:
+select poszt.nev, count(labdarugo.id) as jatekosokSzama from labdarugo
+inner join poszt on labdarugo.posztid = poszt.id
+order by jatekosokSzama desc;
+
+10.:
+select klub.csapatnev as csapatnev, ertek from labdarugo
+inner join klub on labdarugo.klub.id = klub.id
+group by klub.csapatnev
+order by labdarugo.ertek asc;
+
+
+11.:
+select klub.csapatnev, vezeteknev, keresztnev, poszt.nev from labdarugok
+inner join poszt on labdarugok.posztid = poszt.id
+inner join klub on labdarugok.klubid = klub.id
+group by klub.csapatnev
+
+
+12.:
+select klub.csapatnev, count(labdarugo.id) from labdarugo
+where labdarugo.kulfoldi = true 
+and count(labdarugo.kulfoldi) > 1
+inner join klub on labdarugo.klubid = klub.id
+group by klub.csapatnev;
+
+
+13.:
+select klub.csapatnev, labdarugo.vezeteknev, labdarugo.keresztnev, year(curdate()) - year(szulido) AS eletkor
+from labdarugo
+inner join klub on labdarugo.klubid = klub.id
+order by eletkor asc;
+
